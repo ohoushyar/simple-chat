@@ -1,0 +1,76 @@
+# Build:
+#   docker build -t simple-chat-backend:local ./backend
+#   docker build -t simple-chat-backend-nginx:local ./backend/nginx
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: simple-chat
+  labels:
+    app: backend
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: simple-chat
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+        app.kubernetes.io/name: backend
+        app.kubernetes.io/part-of: simple-chat
+    spec:
+      initContainers:
+        - name: nginx
+          image: simple-chat-backend-nginx:local
+          imagePullPolicy: IfNotPresent
+          restartPolicy: Always
+          ports:
+            - name: http
+              containerPort: 80
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+      containers:
+        - name: uvicorn
+          image: simple-chat-backend:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: app
+              containerPort: 8000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: app
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: app
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
