@@ -1,0 +1,43 @@
+---
+description: Terraform for AWS, Kubernetes YAML for local, complete teardown, no leftovers
+globs: IaC/**
+alwaysApply: false
+---
+
+# IaC conventions
+
+## Stacks
+
+- AWS: Terraform only, under `IaC/{backend,frontend}/aws`. Every AWS resource lives in `.tf` files — never create leftovers in the console.
+- Local: Kubernetes YAML only, under `IaC/{backend,frontend}/k8s`.
+- Do not mix: no Terraform for local k8s, no Kubernetes manifests for AWS.
+- Local k8s must not depend on AWS; AWS must not depend on a running local cluster.
+
+## Teardown-safe AWS
+
+- No `prevent_destroy` lifecycle rules.
+- S3: `force_destroy = true`.
+- ECR: `force_delete = true`.
+- CloudWatch logs: short retention (e.g. 7 days).
+- Local Terraform state only (gitignored). Do not add a remote state bucket — it would survive `terraform destroy`.
+- Apply backend first, then frontend. Destroy frontend first, then backend.
+- Image build/push and `aws s3 sync` belong in wrapper scripts, not Terraform.
+
+## Tags and secrets
+
+- Tag every AWS resource with `Project = "simple-chat"`.
+- No secrets, keys, or credentials in `.tf` files.
+
+## Examples
+
+```hcl
+# ❌ BAD — survives destroy, leftover after teardown
+lifecycle { prevent_destroy = true }
+backend "s3" { bucket = "simple-chat-tfstate" }
+
+# ✅ GOOD — fully destroyable
+resource "aws_s3_bucket" "spa" {
+  force_destroy = true
+  tags = { Project = "simple-chat" }
+}
+```
