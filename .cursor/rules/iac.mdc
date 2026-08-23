@@ -1,6 +1,6 @@
 ---
 description: Terraform for AWS, Kubernetes YAML for local, complete teardown, no leftovers
-globs: IaC/**
+globs: infra/**
 alwaysApply: false
 ---
 
@@ -8,8 +8,8 @@ alwaysApply: false
 
 ## Stacks
 
-- AWS: Terraform only, under `IaC/{backend,frontend}/aws`. Every AWS resource lives in `.tf` files — never create leftovers in the console.
-- Local: Kubernetes YAML only, under `IaC/{backend,frontend}/k8s`.
+- AWS: Terraform only, under `infra/{backend,frontend}/aws`. Every AWS resource lives in `.tf` files — never create leftovers in the console.
+- Local: Kubernetes YAML only, under `infra/{backend,frontend}/k8s`.
 - Do not mix: no Terraform for local k8s, no Kubernetes manifests for AWS.
 - Local k8s must not depend on AWS; AWS must not depend on a running local cluster.
 
