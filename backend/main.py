@@ -5,6 +5,12 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
 app = FastAPI()
 
+
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 QUOTES = [
     "The only way to do great work is to love what you do. — Steve Jobs",
     "In the middle of every difficulty lies opportunity. — Albert Einstein",

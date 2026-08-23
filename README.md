@@ -17,7 +17,7 @@ pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
 
-The API listens at `http://localhost:8000` with WebSocket endpoint `ws://localhost:8000/ws/greet`.
+The API listens at `http://localhost:8000` (`GET /health`, WebSocket `/ws/greet`). In development, Vite proxies `/ws` so the UI uses a same-origin socket.
 
 ## Run the frontend
 

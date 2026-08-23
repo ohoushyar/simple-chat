@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ssr
+.git
+.cursor
+backend
+IaC
+*.md
+.venv
+.DS_Store
+*.local

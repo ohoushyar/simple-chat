@@ -16,7 +16,8 @@ function App() {
     setError('')
     setLoading(true)
 
-    const ws = new WebSocket('ws://localhost:8000/ws/greet')
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const ws = new WebSocket(`${protocol}//${window.location.host}/ws/greet`)
     let completed = false
 
     ws.onopen = () => {
